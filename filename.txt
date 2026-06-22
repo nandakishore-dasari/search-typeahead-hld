@@ -1,0 +1,400 @@
+# AGENTS.md
+
+## Project
+
+Search Typeahead System (HLD Assignment)
+
+## Objective
+
+Build a production-quality Search Typeahead System that satisfies both functional requirements and High-Level Design requirements from the assignment and case-study notes.
+
+This is NOT a simple Trie implementation assignment.
+
+The solution must demonstrate:
+
+* Search Typeahead
+* Distributed Cache Design
+* Consistent Hashing
+* Trending Search Ranking
+* Batch Write Processing
+* Low-Latency Reads
+* Scalability Considerations
+* Metrics Collection
+* System Design Tradeoffs
+
+---
+
+# Primary Goal
+
+Optimize for:
+
+1. Correctness
+2. HLD Concepts
+3. Scalability
+4. Maintainability
+5. Performance
+6. Viva Readiness
+
+Never replace architectural components with simpler alternatives unless explicitly justified.
+
+---
+
+# Assignment Interpretation
+
+The professor is evaluating system design concepts, not just autocomplete functionality.
+
+A working Trie alone is insufficient.
+
+The final design should demonstrate:
+
+* Cache-first reads
+* Database fallback
+* Consistent hash-based cache routing
+* Trending search ranking
+* Buffered search count updates
+* Periodic batch flushing
+* Metrics collection
+
+---
+
+# Required Features
+
+## Search Suggestions
+
+Users can:
+
+* Type a prefix
+* Receive top suggestions
+
+Requirements:
+
+* Prefix matching
+* Case insensitive
+* Ranked results
+* Fast response time
+
+---
+
+## Search Execution
+
+Users can:
+
+* Submit search queries
+
+Requirements:
+
+* Existing query counts increase
+* New queries are created automatically
+
+---
+
+## Trending Searches
+
+Users can:
+
+* View trending searches
+
+Ranking should consider:
+
+* Historical popularity
+* Recent popularity
+
+Use weighted ranking.
+
+---
+
+# Architecture Principles
+
+## Read Optimization
+
+Reads are expected to be significantly more frequent than writes.
+
+Design should favor:
+
+* Cache hits
+* Low latency
+* Reduced database pressure
+
+---
+
+## Write Optimization
+
+Do not write directly to the database on every search.
+
+Use:
+
+* Buffering
+* Aggregation
+* Batch flushing
+
+---
+
+# Cache Layer
+
+Implement a distributed cache simulation.
+
+Required Components:
+
+## CacheNode
+
+Responsibilities:
+
+* Store local cache entries
+* Serve cache requests
+
+---
+
+## ConsistentHashRing
+
+Responsibilities:
+
+* Node assignment
+* Virtual nodes
+* Cache routing
+
+Required Methods:
+
+* addNode()
+* removeNode()
+* getNode()
+
+---
+
+## CacheManager
+
+Responsibilities:
+
+* Read routing
+* Cache population
+* Cache invalidation
+
+---
+
+# Database Layer
+
+Primary storage remains the database.
+
+Cache is only an acceleration layer.
+
+Database must contain:
+
+SearchQuery
+
+Fields:
+
+* id
+* query
+* searchCount
+* createdAt
+* updatedAt
+
+Indexes:
+
+* query
+* searchCount
+
+---
+
+# Trending System
+
+Trending should not be based solely on historical counts.
+
+Use:
+
+FinalScore =
+0.7 * HistoricalCount
++
+0.3 * RecentCount
+
+Recent activity window:
+
+24 hours
+
+Maintain:
+
+* Historical counts
+* Recent counts
+
+---
+
+# Batch Processing
+
+Implement:
+
+SearchBuffer
+
+Responsibilities:
+
+* Collect search increments
+* Avoid excessive writes
+
+Implementation:
+
+ConcurrentHashMap<String, AtomicLong>
+
+---
+
+## BatchFlushScheduler
+
+Responsibilities:
+
+* Periodic flush
+* Threshold flush
+
+Behavior:
+
+* Aggregate updates
+* Perform batch upsert
+* Clear buffer
+
+---
+
+# Metrics
+
+Collect:
+
+* Cache Hits
+* Cache Misses
+* Cache Hit Rate
+* DB Reads
+* DB Writes
+* Suggestion Latency
+* P95 Latency
+* Searches Processed
+* Batch Flush Count
+
+Expose metrics endpoint.
+
+---
+
+# Backend Stack
+
+Java 21
+
+Spring Boot 3
+
+PostgreSQL
+
+JUnit 5
+
+Use:
+
+* Controllers
+* Services
+* Repositories
+* DTOs
+* Configuration
+* Global Exception Handling
+
+Follow SOLID principles.
+
+---
+
+# Frontend Stack
+
+React
+
+Vite
+
+Requirements:
+
+* Search input
+* Debouncing (300ms)
+* Suggestion dropdown
+* Keyboard navigation
+* Trending section
+* Loading states
+* Error states
+
+---
+
+# Coding Standards
+
+Always:
+
+* Use clean architecture
+* Use constructor injection
+* Add JavaDoc
+* Add meaningful logs
+* Handle exceptions
+* Write unit tests
+
+Never:
+
+* Hardcode business logic
+* Ignore validation
+* Skip tests
+* Replace architecture decisions without explanation
+
+---
+
+# Documentation
+
+Generate:
+
+README.md
+
+Must contain:
+
+* Setup Instructions
+* Architecture Overview
+* API Documentation
+* Cache Design
+* Consistent Hashing Design
+* Trending Logic
+* Batch Processing Design
+* Metrics
+* Tradeoffs
+
+---
+
+# Viva Preparation
+
+Generate VIVA.md
+
+Include answers for:
+
+* Why Trie?
+* Why not only Trie?
+* Why Cache?
+* Why Consistent Hashing?
+* Why Batch Writes?
+* Why Eventual Consistency?
+* How Trending Works?
+* Cache Invalidation Strategy?
+* What is P95 Latency?
+* Scaling Strategy?
+
+---
+
+# Development Workflow
+
+Before implementing:
+
+1. Analyze requirements
+2. Generate architecture
+3. Design APIs
+4. Design database
+5. Implement backend
+6. Implement cache
+7. Implement trending
+8. Implement batch processing
+9. Implement frontend
+10. Implement tests
+11. Generate documentation
+
+After each phase:
+
+* Verify compilation
+* Verify imports
+* Run tests
+* Fix errors before proceeding
+
+Project completion is defined as:
+
+* Build succeeds
+* Tests pass
+* APIs function
+* Documentation complete
+* Viva preparation complete
+

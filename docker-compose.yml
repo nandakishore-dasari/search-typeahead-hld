@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # Database Service (PostgreSQL)
+  db:
+    image: postgres:16-alpine
+    container_name: typeahead-db
+    environment:
+      POSTGRES_DB: typeahead
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d typeahead"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Backend Service (Spring Boot 3 + Java 21)
+  backend:
+    build:
+      context: ./backend
+    container_name: typeahead-backend
+    ports:
+      - "8080:8080"
+    environment:
+      # Override datasource URL to connect to the 'db' container
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/typeahead
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    volumes:
+      # Mount queries.csv to the root directory (so the JRE can read ../queries.csv relative to /app)
+      - ./queries.csv:/queries.csv
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure
+
+  # Frontend Service (React + Vite + Nginx)
+  frontend:
+    build:
+      context: ./frontend
+    container_name: typeahead-frontend
+    ports:
+      - "5173:80" # Maps port 80 in Nginx to port 5173 on localhost for consistency
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  pgdata:
